@@ -15,10 +15,49 @@ document.addEventListener('DOMContentLoaded', () => {
     let isEditingNotes = false;
     let isEditingDueDate = false;
     let isEditingDueTime = false;
+    let isEditingTitle = false;
+    let isEditingTypes = false;
+    let isSelectingIcon = false;
+    let availableIcons = [];
+    let availableTypes = [];
     const expandedGroups = new Set(['Development', 'Design']);
 
     // --- API HELPER FUNCTIONS ---
     const api = {
+        async getIcons() {
+            try {
+                const response = await fetch(`${API_URL}?action=get_icons`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error("Failed to fetch icons:", error);
+                return [];
+            }
+        },
+        async getConfig() {
+            try {
+                const response = await fetch(`${API_URL}?action=get_config`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error("Failed to fetch config:", error);
+                return { task_types: [] };
+            }
+        },
+        async updateConfig(newConfig) {
+            try {
+                const response = await fetch(`${API_URL}?action=update_config`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newConfig)
+                });
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error("Failed to update config:", error);
+                return null;
+            }
+        },
         async getTasks() {
             try {
                 const response = await fetch(API_URL);
@@ -144,8 +183,42 @@ document.addEventListener('DOMContentLoaded', () => {
         taskDetailsEl.style.display = 'block';
         const priorityColors = { 'High': 'bg-rose-100 text-rose-800', 'Medium': 'bg-amber-100 text-amber-800', 'Low': 'bg-sky-100 text-sky-800' };
         const statusColors = { 'Open': 'bg-blue-100 text-blue-800', 'On Hold': 'bg-gray-100 text-gray-800', 'Done': 'bg-emerald-100 text-emerald-800', 'Canceled': 'bg-red-100 text-red-800' };
+
         const iconPath = `assets/icons/${task.icon}`;
-        taskDetailsEl.innerHTML = `<div class="space-y-6"><div><div class="flex items-start"><div class="flex-shrink-0 mr-4 mt-1"><img src="${iconPath}" class="h-8 w-8" alt="${task.type} icon"></div><div><h2 class="text-2xl font-bold text-slate-800">${task.name}</h2><p class="text-md text-slate-600">${task.summary}</p></div></div></div><div class="grid grid-cols-2 sm:grid-cols-5 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200"><div><h4 class="text-sm font-medium text-slate-500">Type</h4><p class="text-md font-semibold mt-0.5">${task.type}</p></div><div><h4 class="text-sm font-medium text-slate-500">Status</h4><span id="status-badge" class="text-sm font-medium px-2.5 py-0.5 rounded-full cursor-pointer ${statusColors[task.status] || ''}">${task.status}</span></div><div><h4 class="text-sm font-medium text-slate-500">Priority</h4><span id="priority-badge" class="text-sm font-medium px-2.5 py-0.5 rounded-full cursor-pointer ${priorityColors[task.priority] || ''}">${task.priority}</span></div><div><h4 class="text-sm font-medium text-slate-500">Due Date</h4><div id="due-date-wrapper" class="mt-0.5"></div></div><div><h4 class="text-sm font-medium text-slate-500">Due Time</h4><div id="due-time-wrapper" class="mt-0.5"></div></div></div><div id="tags-section-wrapper"></div><div id="notes-section-wrapper"></div></div>`;
+        const iconHtml = isSelectingIcon
+            ? `<div class="p-2 bg-slate-100 rounded-lg">
+                    <div class="grid grid-cols-6 gap-2">
+                        ${availableIcons.map(icon => `<img src="assets/icons/${icon}" class="h-8 w-8 p-1 rounded-md hover:bg-slate-200 cursor-pointer" data-icon-name="${icon}">`).join('')}
+                    </div>
+                    <button id="cancel-icon-select" class="w-full mt-2 px-3 py-1 text-xs font-medium text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-md">Cancel</button>
+               </div>`
+            : `<img src="${iconPath}" id="task-icon" class="h-8 w-8 cursor-pointer" alt="${task.type} icon">`;
+
+        const titleHtml = isEditingTitle
+            ? `<div>
+                    <input type="text" id="title-input" class="text-2xl font-bold text-slate-800 border-b-2 border-sky-500 focus:outline-none w-full" value="${task.name}">
+                    <div class="flex items-center gap-2 mt-2 justify-end">
+                        <button id="cancel-title-btn" class="px-3 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md">Cancel</button>
+                        <button id="save-title-btn" class="px-3 py-1 text-xs font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-md">Save</button>
+                    </div>
+                </div>`
+            : `<h2 id="task-title" class="text-2xl font-bold text-slate-800 cursor-pointer">${task.name}</h2>`;
+
+        const typeHtml = isEditingTypes
+            ? `<div>
+                    <input type="text" id="types-input" class="w-full p-1 border border-slate-300 rounded-md shadow-sm text-sm" value="${availableTypes.join(', ')}">
+                    <div class="flex items-center gap-2 mt-2 justify-end">
+                        <button id="cancel-types-btn" class="px-2 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md">Cancel</button>
+                        <button id="save-types-btn" class="px-2 py-1 text-xs font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-md">Save</button>
+                    </div>
+                </div>`
+            : `<p id="task-type" class="text-md font-semibold mt-0.5 cursor-pointer">${task.type}</p>`;
+
+        taskDetailsEl.innerHTML = `<div class="space-y-6"><div><div class="flex items-start"><div class="flex-shrink-0 mr-4 mt-1">${iconHtml}</div><div>${titleHtml}<p class="text-md text-slate-600">${task.summary}</p></div></div></div><div class="grid grid-cols-2 sm:grid-cols-5 gap-4 p-4 bg-slate-50 rounded-lg border border-slate-200"><div><h4 id="type-label" class="text-sm font-medium text-slate-500 cursor-pointer">Type</h4>${typeHtml}</div><div><h4 class="text-sm font-medium text-slate-500">Status</h4><span id="status-badge" class="text-sm font-medium px-2.5 py-0.5 rounded-full cursor-pointer ${statusColors[task.status] || ''}">${task.status}</span></div><div><h4 class="text-sm font-medium text-slate-500">Priority</h4><span id="priority-badge" class="text-sm font-medium px-2.5 py-0.5 rounded-full cursor-pointer ${priorityColors[task.priority] || ''}">${task.priority}</span></div><div><h4 class="text-sm font-medium text-slate-500">Due Date</h4><div id="due-date-wrapper" class="mt-0.5"></div></div><div><h4 class="text-sm font-medium text-slate-500">Due Time</h4><div id="due-time-wrapper" class="mt-0.5"></div></div></div><div id="tags-section-wrapper"></div><div id="notes-section-wrapper"></div></div>`;
+
+        if (isEditingTitle) document.getElementById('title-input')?.focus();
+        if (isEditingTypes) document.getElementById('types-input')?.focus();
+
         renderDueDate(task);
         renderDueTime(task);
         renderTagsSection(task);
@@ -190,7 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             if (selectedTaskId !== taskId) {
                 selectedTaskId = taskId;
-                isEditingTags = isEditingNotes = isEditingDueDate = isEditingDueTime = false;
+                isEditingTags = isEditingNotes = isEditingDueDate = isEditingDueTime = isEditingTitle = isSelectingIcon = isEditingTypes = false;
                 editingNoteId = null;
                 renderTaskList();
                 renderTaskDetails(taskId);
@@ -202,6 +275,93 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!selectedTaskId) return;
         const task = tasks.find(t => t.id === selectedTaskId);
         if (!task) return;
+
+        // Type editing
+        if (e.target.closest('#type-label')) {
+            isEditingTypes = true;
+            renderTaskDetails(selectedTaskId);
+            return;
+        }
+        if (e.target.closest('#cancel-types-btn')) {
+            isEditingTypes = false;
+            renderTaskDetails(selectedTaskId);
+            return;
+        }
+        if (e.target.closest('#save-types-btn')) {
+            const input = document.getElementById('types-input');
+            const newTypes = input.value.split(',').map(t => t.trim()).filter(t => t);
+            const result = await api.updateConfig({ task_types: newTypes });
+            if (result) {
+                availableTypes = newTypes;
+                isEditingTypes = false;
+                renderTaskDetails(selectedTaskId);
+            }
+            return;
+        }
+        if (e.target.closest('#task-type')) {
+            const currentTypeIndex = availableTypes.indexOf(task.type);
+            const nextTypeIndex = (currentTypeIndex + 1) % availableTypes.length;
+            const newType = availableTypes[nextTypeIndex];
+            const updatedTask = await api.updateTask(selectedTaskId, { type: newType });
+            if (updatedTask) {
+                updateLocalTask(updatedTask);
+                renderTaskDetails(selectedTaskId);
+                renderTaskList();
+            }
+            return;
+        }
+
+        // Icon selection
+        if (e.target.closest('#task-icon')) {
+            isSelectingIcon = true;
+            renderTaskDetails(selectedTaskId);
+            return;
+        }
+        if (e.target.closest('#cancel-icon-select')) {
+            isSelectingIcon = false;
+            renderTaskDetails(selectedTaskId);
+            return;
+        }
+        if (e.target.closest('[data-icon-name]')) {
+            const iconName = e.target.closest('[data-icon-name]').dataset.iconName;
+            const updatedTask = await api.updateTask(selectedTaskId, { icon: iconName });
+            if (updatedTask) {
+                isSelectingIcon = false;
+                updateLocalTask(updatedTask);
+                renderTaskDetails(selectedTaskId);
+                renderTaskList();
+            }
+            return;
+        }
+
+        // Title editing
+        if (e.target.closest('#task-title')) {
+            isEditingTitle = true;
+            renderTaskDetails(selectedTaskId);
+            return;
+        }
+        if (e.target.closest('#cancel-title-btn')) {
+            isEditingTitle = false;
+            renderTaskDetails(selectedTaskId);
+            return;
+        }
+        if (e.target.closest('#save-title-btn')) {
+            const input = document.getElementById('title-input');
+            const newName = input.value.trim();
+            if (newName && newName !== task.name) {
+                const updatedTask = await api.updateTask(selectedTaskId, { name: newName });
+                if(updatedTask) {
+                    isEditingTitle = false;
+                    updateLocalTask(updatedTask);
+                    renderTaskDetails(selectedTaskId);
+                    renderTaskList(); // Also update the list on the left
+                }
+            } else {
+                isEditingTitle = false;
+                renderTaskDetails(selectedTaskId);
+            }
+            return;
+        }
 
         const statusBadge = e.target.closest('#status-badge');
         if (statusBadge) {
@@ -345,6 +505,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- INITIALIZATION ---
     const init = async () => {
+        availableIcons = await api.getIcons();
+        const config = await api.getConfig();
+        availableTypes = config.task_types;
+
         const addTaskBtn = document.getElementById('add-task-btn');
         addTaskBtn.addEventListener('click', async () => {
             const newTaskData = {

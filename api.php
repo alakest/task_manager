@@ -30,12 +30,35 @@ if ($method === 'OPTIONS') {
 
 switch ($method) {
     case 'GET':
+        if (isset($_GET['action']) && $_GET['action'] === 'get_icons') {
+            $icon_dir = 'assets/icons/';
+            $icons = array_values(array_diff(scandir($icon_dir), array('..', '.')));
+            echo json_encode($icons);
+            exit;
+        }
+        if (isset($_GET['action']) && $_GET['action'] === 'get_config') {
+            $config_file = 'data/config.json';
+            if (file_exists($config_file)) {
+                echo file_get_contents($config_file);
+            } else {
+                echo json_encode(['task_types' => []]);
+            }
+            exit;
+        }
         $tasks = get_tasks($db_file);
         echo json_encode($tasks);
         break;
 
     case 'POST':
         $data = json_decode(file_get_contents('php://input'), true);
+
+        // Check if this is a config update
+        if (isset($_GET['action']) && $_GET['action'] === 'update_config') {
+            $config_file = 'data/config.json';
+            file_put_contents($config_file, json_encode($data, JSON_PRETTY_PRINT));
+            echo json_encode(['success' => true, 'message' => 'Config updated.']);
+            exit;
+        }
 
         // Check if this is a database replacement
         if (isset($_GET['replace']) && $_GET['replace'] === 'true') {

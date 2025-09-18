@@ -1,0 +1,9 @@
+{
+  "task_types": [
+    "Development",
+    "Design",
+    "Bug",
+    "Meeting",
+    "General"
+  ]
+}
