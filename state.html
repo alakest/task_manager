@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Merriweather', serif; }
+        textarea, input { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 antialiased">
+    <div class="container mx-auto p-8">
+        <header class="mb-8">
+            <h1 class="text-3xl font-bold text-slate-800">State Management</h1>
+            <p class="text-slate-600">Import and export the application's data.</p>
+            <a href="index.html" class="text-sky-600 hover:underline">Back to Task Board</a>
+        </header>
+
+        <main class="grid md:grid-cols-2 gap-8">
+            <!-- Export Card -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">Export Data</h2>
+                <p class="text-slate-600 mb-4">Download the current application state as a JSON file.</p>
+                <button id="export-btn" class="w-full px-4 py-2 text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors">
+                    Export to JSON
+                </button>
+            </div>
+
+            <!-- Import Card -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">Import Data</h2>
+                <p class="text-slate-600 mb-4">Upload a JSON file to replace the current application state. This action cannot be undone.</p>
+                <input type="file" id="import-file" accept=".json" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100"/>
+                <button id="import-btn" class="w-full mt-4 px-4 py-2 text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors" disabled>
+                    Import and Overwrite
+                </button>
+            </div>
+        </main>
+    </div>
+    <script src="assets/js/state-manager.js"></script>
+</body>
+</html>
