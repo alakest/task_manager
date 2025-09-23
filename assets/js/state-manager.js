@@ -6,82 +6,54 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('export-btn')) {
         const exportBtn = document.getElementById('export-btn');
         const importBtn = document.getElementById('import-btn');
-        const importFileEl = document.getElementById('import-file');
-        let fileToImport = null;
+        const jsonDataField = document.getElementById('json-data-field');
 
         exportBtn.addEventListener('click', async () => {
             try {
                 const response = await fetch(API_URL);
                 if (!response.ok) throw new Error('Failed to fetch current state');
                 const data = await response.json();
-
-                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `database-export-${new Date().toISOString().split('T')[0]}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                jsonDataField.value = JSON.stringify(data, null, 2);
+                alert('Data exported to the text field successfully.');
             } catch (error) {
                 alert(`Error exporting data: ${error.message}`);
             }
         });
 
-        importFileEl.addEventListener('change', (event) => {
-            if (event.target.files.length > 0) {
-                fileToImport = event.target.files[0];
-                importBtn.disabled = false;
-                importBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
-                importBtn.classList.add('bg-sky-600', 'hover:bg-sky-700');
-            } else {
-                fileToImport = null;
-                importBtn.disabled = true;
-                importBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
-                importBtn.classList.remove('bg-sky-600', 'hover:bg-sky-700');
-            }
-        });
-
-        importBtn.addEventListener('click', () => {
-            if (!fileToImport) return;
-            if (!confirm('Are you sure you want to overwrite the entire database? This action cannot be undone.')) {
+        importBtn.addEventListener('click', async () => {
+            const jsonData = jsonDataField.value;
+            if (!jsonData.trim()) {
+                alert('Text field is empty. Please export data first or paste JSON data to import.');
                 return;
             }
 
-            const reader = new FileReader();
-            reader.onload = async (event) => {
-                try {
-                    const importedData = JSON.parse(event.target.result);
+            if (!confirm('Are you sure you want to overwrite the entire database with the content of the text field? This action cannot be undone.')) {
+                return;
+            }
 
-                    // Basic validation: check if it's an array
-                    if (!Array.isArray(importedData)) {
-                        throw new Error("Invalid JSON format. The root element must be an array.");
-                    }
+            try {
+                const importedData = JSON.parse(jsonData);
 
-                    // We need a way to tell the backend to replace the database.
-                    // A simple way is to use a special POST request.
-                    // Let's add a `replace=true` parameter to the POST request.
-                    const response = await fetch(`${API_URL}?replace=true`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(importedData)
-                    });
-
-                    if (!response.ok) {
-                        const errorData = await response.json();
-                        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
-                    }
-
-                    alert('Database imported successfully!');
-                    importFileEl.value = ''; // Reset file input
-                    importBtn.disabled = true;
-
-                } catch (error) {
-                    alert(`Error importing data: ${error.message}`);
+                // Basic validation: check if it's an array
+                if (!Array.isArray(importedData)) {
+                    throw new Error("Invalid JSON format. The root element must be an array.");
                 }
-            };
-            reader.readAsText(fileToImport);
+
+                const response = await fetch(`${API_URL}?replace=true`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(importedData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+
+                alert('Database imported successfully!');
+            } catch (error) {
+                alert(`Error importing data: ${error.message}`);
+            }
         });
     }
 

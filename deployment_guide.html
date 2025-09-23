@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Guide - Task Management App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Merriweather', serif; background-color: #f1f5f9; }
+        h1, h2, h3 { font-family: 'Merriweather', serif; }
+        p, li, code { font-family: 'Inter', sans-serif; }
+        code { background-color: #e2e8f0; padding: 0.2em 0.4em; border-radius: 3px; font-size: 0.9em; }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div class="container mx-auto p-8 lg:p-12">
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-bold text-slate-900">Deployment Guide</h1>
+            <p class="text-lg text-slate-600 mt-2">Deploying the Full-Stack Task Management Application</p>
+        </header>
+
+        <main class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md border border-slate-200">
+            <div class="space-y-8">
+
+                <!-- Introduction -->
+                <div>
+                    <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-4">Introduction</h2>
+                    <p>This guide provides step-by-step instructions for deploying the task management application to a web server that already has PHP support. The process involves uploading the project files and setting the correct file permissions to allow the backend to save data.</p>
+                </div>
+
+                <!-- Step 1: Upload Files -->
+                <div>
+                    <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-4">Step 1: Upload Project Files</h2>
+                    <p class="mb-4">First, you need to upload all the project files to your web server. You can do this using an FTP client (like FileZilla), a web-based file manager in your hosting control panel, or via SSH/SCP.</p>
+                    <p class="mb-4">Upload the following files and directories to your server's public web root directory (this folder is often named <code>public_html</code>, <code>www</code>, or <code>htdocs</code>):</p>
+                    <ul class="list-disc list-inside bg-slate-50 p-4 rounded-lg space-y-2">
+                        <li><code>index.html</code></li>
+                        <li><code>state.html</code></li>
+                        <li><code>compare.html</code></li>
+                        <li><code>api.php</code></li>
+                        <li>The entire <code>assets/</code> directory</li>
+                        <li>The entire <code>data/</code> directory</li>
+                    </ul>
+                </div>
+
+                <!-- Step 2: Set File Permissions -->
+                <div>
+                    <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-4">Step 2: Set File Permissions (Crucial Step)</h2>
+                    <p class="mb-4">For the application to save tasks, notes, and configuration changes, the web server needs permission to write to the files inside the <code>data/</code> directory. If these permissions are not set correctly, the application will be read-only and you will not be able to save any changes.</p>
+                    <p class="mb-4">You can change file permissions using your FTP client (right-click the file/folder and find "File Permissions") or by using the <code>chmod</code> command if you have SSH access.</p>
+                    <p class="mb-2 font-semibold">Set the following permissions:</p>
+                    <div class="bg-slate-800 text-white p-4 rounded-lg font-mono text-sm">
+                        <p class="mb-2"># Give the server write access to the data directory</p>
+                        <p class="mb-4"><span class="text-sky-400">chmod</span> 775 data</p>
+                        <p class="mb-2"># Make the database and config files writable by the server</p>
+                        <p class="mb-2"><span class="text-sky-400">chmod</span> 664 data/database.json</p>
+                        <p><span class="text-sky-400">chmod</span> 664 data/config.json</p>
+                    </div>
+                    <div class="mt-4 p-4 bg-amber-50 border-l-4 border-amber-400 text-amber-800 rounded-r-lg">
+                        <p><strong class="font-semibold">Security Note:</strong> The permissions <code>775</code> for directories and <code>664</code> for files are generally secure for shared hosting environments. Avoid using <code>777</code>, as it allows anyone to write to your files and can be a significant security risk.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Access Application -->
+                <div>
+                    <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-4">Step 3: Access Your Application</h2>
+                    <p>Once the files are uploaded and the permissions are correctly set, you can access the application by navigating to your domain in your web browser.</p>
+                    <p>For example: <code>http://www.yourdomain.com/</code></p>
+                </div>
+
+                 <!-- Step 4: Troubleshooting -->
+                <div>
+                    <h2 class="text-2xl font-bold border-b-2 border-slate-200 pb-2 mb-4">Troubleshooting</h2>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>Cannot save tasks or changes:</strong> This is almost always a file permission issue. Double-check that the <code>data</code> directory and the <code>.json</code> files within it are writable by the web server.</li>
+                        <li><strong>Icons or images not loading:</strong> Ensure that the <code>assets</code> directory was uploaded correctly and the file paths are correct.</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

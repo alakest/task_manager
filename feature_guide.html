@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feature Guide - Task Management App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Merriweather', serif; background-color: #f1f5f9; }
+        h1, h2, h3, h4 { font-family: 'Merriweather', serif; }
+        p, li, code, strong { font-family: 'Inter', sans-serif; }
+        code { background-color: #e2e8f0; padding: 0.2em 0.4em; border-radius: 3px; font-size: 0.9em; }
+        .feature-card { background-color: white; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px 0 rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div class="container mx-auto p-8 lg:p-12">
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-bold text-slate-900">Feature Guide</h1>
+            <p class="text-lg text-slate-600 mt-2">How to use the Task Management Application</p>
+        </header>
+
+        <main class="max-w-4xl mx-auto space-y-12">
+
+            <!-- Section 1: The Main Dashboard (index.html) -->
+            <section>
+                <h2 class="text-3xl font-bold border-b-2 border-slate-200 pb-3 mb-6">The Main Dashboard (`index.html`)</h2>
+                <div class="space-y-6">
+                    <div class="feature-card">
+                        <h3 class="text-xl font-bold mb-2">Viewing and Organizing Tasks</h3>
+                        <p>The left-hand panel lists all your tasks. They are automatically grouped by due date ("By end of day", "By end of week") and then by their "Type". You can expand or collapse the type groups by clicking on the group header.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3 class="text-xl font-bold mb-2">Creating and Completing Tasks</h3>
+                        <ul class="list-disc list-inside space-y-2">
+                            <li><strong>Create a Task:</strong> Click the blue "+" button at the top of the task list to create a new, empty task. It will be automatically selected for you to edit.</li>
+                            <li><strong>Complete a Task:</strong> Simply check the checkbox next to a task's name in the list. The task's title will be struck through, and its status will be set to "Done".</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h3 class="text-xl font-bold mb-2">Editing Task Details</h3>
+                        <p class="mb-4">Clicking on any task in the list will display its full details in the right-hand panel. Many of these details can be edited directly by clicking on them:</p>
+                        <ul class="list-disc list-inside space-y-3">
+                            <li><strong>Title:</strong> Click directly on the task's title. It will turn into an input field. Click "Save" to confirm or "Cancel" to discard.</li>
+                            <li><strong>Icon:</strong> Click the icon to the left of the title. A grid of all available icons will appear. Click any icon to select it for the task.</li>
+                            <li><strong>Type:</strong> Click on the current type name (e.g., "Development") to cycle through the list of available types.</li>
+                            <li><strong>Edit Type List:</strong> Click on the "Type" label itself to open an editor where you can change the available types for the whole application. The types should be a comma-separated list.</li>
+                            <li><strong>Status & Priority:</strong> Click on the "Status" or "Priority" badges to cycle through the available options (e.g., Open -> On Hold -> Done -> Canceled).</li>
+                            <li><strong>Due Date & Time:</strong> Click on the date or time text to open an editor to set a new due date or time.</li>
+                            <li><strong>Tags:</strong> Click the "Tags" heading to open an editor. Tags should be separated by spaces (e.g., <code>#API #Frontend #Urgent</code>).</li>
+                            <li><strong>Notes:</strong> You can add a new note using the text area at the bottom. To edit an existing note, simply click on its text. To delete a note, click the "X" icon that appears at the top-right of the note on hover.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: State Management (state.html) -->
+            <section>
+                <h2 class="text-3xl font-bold border-b-2 border-slate-200 pb-3 mb-6">State Management (`state.html`)</h2>
+                <div class="feature-card space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">Exporting Data</h3>
+                        <p>Click the "Export to JSON" button to download a file named <code>database.json</code> containing all of your current tasks. This is useful for creating backups.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">Importing Data</h3>
+                        <p>Use the file input to select a <code>.json</code> file that you previously exported. Once a file is selected, the "Import and Overwrite" button will become active. Clicking it will replace all tasks in the application with the data from the selected file. <strong class="font-semibold text-red-600">Warning: This action cannot be undone.</strong></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Compare States (compare.html) -->
+            <section>
+                <h2 class="text-3xl font-bold border-b-2 border-slate-200 pb-3 mb-6">Comparing States (`compare.html`)</h2>
+                <div class="feature-card">
+                    <p>This utility page helps you see the differences between two database files (e.g., a backup and your current data). Upload one file into the "Original State (A)" box and another into the "New State (B)" box, then click "Compare". The page will show a line-by-line comparison, highlighting added and removed lines.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>
